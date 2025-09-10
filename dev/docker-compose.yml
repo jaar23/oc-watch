@@ -1,0 +1,18 @@
+# File: docker-compose.dev.yml
+version: '3.8'
+
+services:
+  operator-dev:
+    build:
+      context: .
+      target: production  # Use same image but different config
+    ports:
+      - "8080:8080"
+    environment:
+      - PRODUCTION=False
+      - INSECURE_SKIP_TLS_VERIFY=True
+      - OPENSHIFT_API_URL=https://api.your-openshift-cluster:6443
+      - OPENSHIFT_TOKEN=your-token-here
+      - OPENSHIFT_USERNAME=your-username
+    volumes:
+      - ~/.kube/config:/app/.kube/config:ro  # Optional: for kubeconfig fallback

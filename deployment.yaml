@@ -1,0 +1,61 @@
+# File: api-operator-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resource-monitoring-api-operator
+  namespace: resource-monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resource-monitoring-api-operator
+  template:
+    metadata:
+      labels:
+        app: resource-monitoring-api-operator
+    spec:
+      serviceAccountName: monitoring-operator-sa
+      containers:
+      - name: operator
+        image: resource-monitoring-api-operator:latest
+        ports:
+        - containerPort: 8080
+          name: api
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "200m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        env:
+        - name: FLASK_ENV
+          value: "production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitoring-api-service
+  namespace: resource-monitoring
+spec:
+  selector:
+    app: resource-monitoring-api-operator
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: api
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: monitoring-api-route
+  namespace: resource-monitoring
+spec:
+  to:
+    kind: Service
+    name: monitoring-api-service
+  port:
+    targetPort: api
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

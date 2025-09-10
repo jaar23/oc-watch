@@ -1,0 +1,71 @@
+# File: operator-deployment.yaml
+# File: operator-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resource-monitoring-operator
+  namespace: resource-monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resource-monitoring-operator
+  template:
+    metadata:
+      labels:
+        app: resource-monitoring-operator
+    spec:
+      serviceAccountName: monitoring-operator-sa
+      containers:
+      - name: operator
+        image: resource-monitoring-operator:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: api
+        env:
+        - name: PRODUCTION
+          value: "True"
+        - name: CPU_THRESHOLD
+          value: "4.0"
+        - name: MEMORY_THRESHOLD
+          value: "16384"
+        - name: CPU_PERCENTAGE_THRESHOLD
+          value: "5.0"
+        - name: MEMORY_PERCENTAGE_THRESHOLD
+          value: "5.0"
+        resources:
+          requests:
+            memory: "256Mi"  # Increased for additional monitoring
+            cpu: "300m"
+          limits:
+            memory: "512Mi"
+            cpu: "1000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitoring-api-service
+  namespace: resource-monitoring
+spec:
+  selector:
+    app: resource-monitoring-api-operator
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: api
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: monitoring-api-route
+  namespace: resource-monitoring
+spec:
+  to:
+    kind: Service
+    name: monitoring-api-service
+  port:
+    targetPort: api
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

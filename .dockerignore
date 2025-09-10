@@ -1,0 +1,17 @@
+# File: .dockerignore
+.git
+.gitignore
+README.md
+docker-compose.yml
+build.sh
+*.pyc
+__pycache__
+.pytest_cache
+.coverage
+.venv
+venv
+.env
+*.log
+*.tmp
+*.swp
+Dockerfile.dev

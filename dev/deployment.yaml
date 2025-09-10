@@ -1,0 +1,43 @@
+# File: operator-deployment-dev.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resource-monitoring-operator-dev
+  namespace: resource-monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resource-monitoring-operator-dev
+  template:
+    metadata:
+      labels:
+        app: resource-monitoring-operator-dev
+    spec:
+      # No service account - will use explicit credentials
+      containers:
+      - name: operator
+        image: resource-monitoring-operator:dev
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: api
+        env:
+        - name: PRODUCTION
+          value: "False"
+        - name: INSECURE_SKIP_TLS_VERIFY
+          value: "True"
+        - name: OPENSHIFT_API_URL
+          value: "https://api.your-openshift-cluster:6443"
+        - name: OPENSHIFT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: dev-openshift-token
+              key: token
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "200m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
